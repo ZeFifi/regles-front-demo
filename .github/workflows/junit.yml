@@ -1,0 +1,33 @@
+# Rapport JUnit des tests Vitest, envoyé en artefact (nom `junit-vitest`).
+# Tourne aussi deux fois par jour et à la demande, pour que le dépôt produise des runs même sans commit.
+name: Rapport JUnit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6,18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  junit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lancer les tests
+        run: npx vitest run --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml
+      - name: Envoyer le rapport
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-vitest
+          path: reports/junit.xml
